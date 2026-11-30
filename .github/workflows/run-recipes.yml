@@ -3,12 +3,16 @@
 #
 # * A pull request: is each run recipe well formed?
 # * A change to main: publish the list.
+# * Every hour: count what people have said of each recipe (scripts/records.py)
+#   and publish the list with the counts.
 name: Run recipes
 
 on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -23,6 +27,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      # Each recipe has an issue that people's words on it are kept on.
+      issues: write
     steps:
       - uses: actions/checkout@v5
 
@@ -55,8 +61,18 @@ jobs:
         if: env.READY == '1'
         run: '"$BILBY" run-recipe index recipes "$RUNNER_TEMP/index.json"'
 
+      # What people have said of each recipe, counted from its issue. On main an
+      # issue is opened for a recipe that has none; a pull request only counts.
+      - name: Count what people have said
+        if: env.READY == '1'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh label create does-it-work --description "What people say of a run recipe" --color 0E8A16 2>/dev/null || true
+          python3 scripts/records.py "$RUNNER_TEMP/index.json" ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '--open' || '' }}
+
       - name: Publish the list
-        if: env.READY == '1' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: env.READY == '1' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           work="$RUNNER_TEMP/published"
           mkdir -p "$work" && cd "$work"

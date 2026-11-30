@@ -99,6 +99,36 @@ ever quietly skipped.
 - **`tried` is true.** The date, the Proton and the system are the ones it was
   really run with.
 
+## Which recipe is used, and how people weigh in
+
+Several recipes can fit one installer. On the program's page in Bilby, "Set up
+with" lists them all, and "No recipe" last. Which is used:
+
+1. what the person chose there;
+2. else a recipe of their own;
+3. else the one that enough people **on the same kind of system** (`arch`,
+   `debian`, `fedora`, `suse`, `alpine`, `other`) say works: at least three, and at
+   least three for every one who says it does not;
+4. else none. A recipe without that weight is offered, never used unasked.
+
+The weight comes from people. Bilby asks whoever installed a program with a shared
+recipe whether it worked, and files the answer for them, under their GitHub name, as
+a comment on the recipe's issue here (label `does-it-work`, opened by the workflow):
+
+```text
+works: yes
+system: arch
+proton: standard
+```
+
+`scripts/records.py` counts them every hour: one person's latest word per recipe,
+and only comments in exactly that form. The counts are published beside the recipes
+as `records` in `index.json`. To say more than yes or no, write an ordinary comment
+on the issue: people read it, the script does not count it.
+
+Votes are only as honest as the accounts behind them. A recipe whose record looks
+made up is taken out by a maintainer, like any other bad recipe.
+
 ## Where the knowledge comes from
 
 - Your own trying, first of all.
