@@ -1,0 +1,70 @@
+# Checks every run recipe for form, and publishes them as the one list that Bilby
+# fetches.
+#
+# * A pull request: is each run recipe well formed?
+# * A change to main: publish the list.
+name: Run recipes
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: run-recipes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  run-recipes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+
+      # Bilby's own command-line program does the reading, so that what is checked
+      # here is exactly what a device will do.
+      - name: Fetch bilby-cli from Bilby's newest release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/bilby"
+          gh release download --repo AndrewGBest/Bilby --pattern 'bilby-v*-x86_64-unknown-linux-gnu.tar.gz' --dir "$RUNNER_TEMP/bilby"
+          tar -xzf "$RUNNER_TEMP"/bilby/*.tar.gz -C "$RUNNER_TEMP/bilby" --strip-components=1
+          "$RUNNER_TEMP/bilby/bilby-cli" --version
+          echo "BILBY=$RUNNER_TEMP/bilby/bilby-cli" >> "$GITHUB_ENV"
+          # Run recipes came to Bilby after 0.2.0. Until a release that reads them is
+          # out there is nothing to check with, and this says so instead of failing.
+          if "$RUNNER_TEMP/bilby/bilby-cli" --help | grep -q 'run-recipe check'; then
+            echo "READY=1" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Bilby's newest release does not read run recipes yet, so nothing was checked or published."
+          fi
+
+      # Well formed, each named after its id, and none twice. A broken file stops
+      # here, before anything is published.
+      - name: Check every run recipe
+        if: env.READY == '1'
+        run: '"$BILBY" run-recipe check recipes/*.json'
+
+      - name: Put the list together
+        if: env.READY == '1'
+        run: '"$BILBY" run-recipe index recipes "$RUNNER_TEMP/index.json"'
+
+      - name: Publish the list
+        if: env.READY == '1' && github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          work="$RUNNER_TEMP/published"
+          mkdir -p "$work" && cd "$work"
+          git init -q -b published
+          cp "$RUNNER_TEMP/index.json" index.json
+          printf '%s\n' "The list Bilby fetches, put together from the run recipes on main at $GITHUB_SHA. Do not edit it here." > README.md
+          git add index.json README.md
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -q -m "The run recipes as of $GITHUB_SHA"
+          # One commit, replaced each time: the branch is an output, not a history.
+          git push -q --force "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" published
