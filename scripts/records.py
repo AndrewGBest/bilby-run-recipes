@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Count what people have said of each run recipe, and put it beside the recipes
-in the list Bilby fetches.
+in the list Crumpet Fetch reads.
 
-People say it from Bilby: "It worked" or "It did not" on a program's page. Bilby
+People say it from Crumpet Store: "It worked" or "It did not" on a program's page. Crumpet Store
 files that under their own GitHub name as a comment on the recipe's issue here, in
 lines this script reads:
 
@@ -24,10 +24,10 @@ import re
 import subprocess
 import sys
 
-REPO = os.environ.get("GITHUB_REPOSITORY", "AndrewGBest/bilby-run-recipes")
+REPO = os.environ.get("GITHUB_REPOSITORY", "OnCrumpet/Crumpet-Fetch-Run-Recipes")
 LABEL = "does-it-work"
 TITLE = "Does it work? {}"
-# The kinds of system Bilby counts by. Anything else is not a vote.
+# The kinds of system Crumpet Fetch counts by. Anything else is not a vote.
 SYSTEMS = {"arch", "debian", "fedora", "suse", "alpine", "other"}
 # Only issues this repository opened itself are counted from: anybody can open an
 # issue with the right title.
@@ -87,8 +87,8 @@ def main():
         if number is None and may_open:
             body = (
                 f"What people say of the run recipe for **{name}** (`recipes/{rid}.json`).\n\n"
-                "Bilby asks whoever installed the program with this recipe whether it worked, and "
-                "files the answer here for them. The answers are counted into the list Bilby fetches: "
+                "Crumpet Store asks whoever installed the program with this recipe whether it worked, and "
+                "files the answer here for them. The answers are counted into the list Crumpet Fetch reads: "
                 "a recipe that enough people on one kind of system say works is used there by default.\n\n"
                 "To say more than yes or no, write a comment of your own: it is read by people, not counted."
             )

@@ -1,6 +1,6 @@
-# Bilby run recipes
+# Crumpet Fetch run recipes
 
-[Bilby](https://github.com/AndrewGBest/Bilby) is an app store that only shows what
+[Crumpet Store](https://github.com/OnCrumpet/Crumpet-Store) is an app store that only shows what
 runs on the device. On Linux it also sets Windows programs up to run through Proton.
 Many run as they are. Some need more: a newer build of Proton, a library of
 Microsoft's put in first, one of their own switched off, a setting written before
@@ -8,11 +8,11 @@ the program first starts. People work that out one program at a time, and a **ru
 recipe** is that knowledge written down once, so that everybody's install does it.
 
 This repository is where run recipes are shared. Each is one small file in
-[`recipes/`](recipes). Every Bilby fetches the list published from here, so a recipe
-added or mended here reaches people without a new version of Bilby.
+[`recipes/`](recipes). Every copy of Crumpet Store fetches the list published from here, so a recipe
+added or mended here reaches people without a new version of Crumpet Store.
 
 Recipes that say where to *download* an app from are a different thing and live in
-[bilby-recipes](https://github.com/AndrewGBest/bilby-recipes).
+[Crumpet-Fetch-Recipes](https://github.com/OnCrumpet/Crumpet-Fetch-Recipes).
 
 ## What a run recipe is
 
@@ -40,7 +40,7 @@ checked against what that kind of thing may hold.
 
 | Field | |
 |---|---|
-| `format` | `1`. A Bilby that meets a recipe in a newer form leaves it out |
+| `format` | `1`. A copy of Crumpet Store that meets a recipe in a newer form leaves it out |
 | `id` | Lower-case letters, digits and hyphens. The file is `<id>.json` |
 | `name` | The program, as people call it |
 | `installers` | The installer's file name, whatever the capitals. A `*` stands for part of one: `Battle.net-Setup*.exe` |
@@ -63,10 +63,10 @@ ever quietly skipped.
 ## Adding or mending a run recipe
 
 1. Write `recipes/<id>.json`. Where Lutris already has an install script for the
-   program, Bilby's command-line program drafts a recipe from it:
+   program, Crumpet Fetch's command-line program drafts a recipe from it:
 
    ```sh
-   bilby-cli run-recipe from-lutris ubisoft-connect > recipes/ubisoft-connect.json
+   crumpet-fetch run-recipe from-lutris ubisoft-connect > recipes/ubisoft-connect.json
    ```
 
    It takes over what a run recipe can say and lists, apart, what it cannot (a
@@ -75,11 +75,11 @@ ever quietly skipped.
 2. Check its form, and see what an install would do with it:
 
    ```sh
-   bilby-cli run-recipe check recipes/<id>.json
+   crumpet-fetch run-recipe check recipes/<id>.json
    ```
 
-3. **Run it for real.** Copy it into `~/.config/bilby/run-recipes/`, install the
-   program with Bilby, start it, and use it for a few minutes. Then say so under
+3. **Run it for real.** Copy it into `~/.config/crumpet/run-recipes/`, install the
+   program with Crumpet Store, start it, and use it for a few minutes. Then say so under
    `tried`. A recipe nobody has run is accepted only marked as such, by leaving
    `tried` out.
 4. Open a pull request, saying what the program did without the recipe and what it
@@ -101,7 +101,7 @@ ever quietly skipped.
 
 ## Which recipe is used, and how people weigh in
 
-Several recipes can fit one installer. On the program's page in Bilby, "Set up
+Several recipes can fit one installer. On the program's page in Crumpet Store, "Set up
 with" lists them all, and "No recipe" last. Which is used:
 
 1. what the person chose there;
@@ -111,7 +111,7 @@ with" lists them all, and "No recipe" last. Which is used:
    least three for every one who says it does not;
 4. else none. A recipe without that weight is offered, never used unasked.
 
-The weight comes from people. Bilby asks whoever installed a program with a shared
+The weight comes from people. Crumpet Store asks whoever installed a program with a shared
 recipe whether it worked, and files the answer for them, under their GitHub name, as
 a comment on the recipe's issue here (label `does-it-work`, opened by the workflow):
 
@@ -141,8 +141,8 @@ made up is taken out by a maintainer, like any other bad recipe.
 ## How the list is published
 
 On every change to `main`, the run recipes are put together as one file,
-`index.json`, on the `published` branch. That file is what Bilby fetches. Each
-release of Bilby also carries the list as it stood that day.
+`index.json`, on the `published` branch. That file is what Crumpet Store fetches. Each
+release of Crumpet Store also carries the list as it stood that day.
 
 ## Licence
 

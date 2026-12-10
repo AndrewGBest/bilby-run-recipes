@@ -1,5 +1,5 @@
-# Checks every run recipe for form, and publishes them as the one list that Bilby
-# fetches.
+# Checks every run recipe for form, and publishes them as the one list that Crumpet Fetch
+# reads.
 #
 # * A pull request: is each run recipe well formed?
 # * A change to main: publish the list.
@@ -32,39 +32,31 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # Bilby's own command-line program does the reading, so that what is checked
-      # here is exactly what a device will do.
-      - name: Fetch bilby-cli from Bilby's newest release
+      # Crumpet Fetch's own command does the reading, so that what is checked here is
+      # exactly what a device will do.
+      - name: Fetch crumpet-fetch from its newest release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p "$RUNNER_TEMP/bilby"
-          gh release download --repo AndrewGBest/Bilby --pattern 'bilby-v*-x86_64-unknown-linux-gnu.tar.gz' --dir "$RUNNER_TEMP/bilby"
-          tar -xzf "$RUNNER_TEMP"/bilby/*.tar.gz -C "$RUNNER_TEMP/bilby" --strip-components=1
-          "$RUNNER_TEMP/bilby/bilby-cli" --version
-          echo "BILBY=$RUNNER_TEMP/bilby/bilby-cli" >> "$GITHUB_ENV"
-          # Run recipes came to Bilby after 0.2.0. Until a release that reads them is
-          # out there is nothing to check with, and this says so instead of failing.
-          if "$RUNNER_TEMP/bilby/bilby-cli" --help | grep -q 'run-recipe check'; then
-            echo "READY=1" >> "$GITHUB_ENV"
-          else
-            echo "::warning::Bilby's newest release does not read run recipes yet, so nothing was checked or published."
-          fi
+          dir="$RUNNER_TEMP/fetch"
+          mkdir -p "$dir"
+          gh release download --repo OnCrumpet/Crumpet-Fetch --pattern 'crumpet-fetch-v*-x86_64-unknown-linux-gnu.tar.gz' --dir "$dir"
+          tar -xzf "$dir"/*.tar.gz -C "$dir" --strip-components=1
+          tool="$dir/crumpet-fetch"
+          "$tool" --version
+          echo "FETCH=$tool" >> "$GITHUB_ENV"
 
       # Well formed, each named after its id, and none twice. A broken file stops
       # here, before anything is published.
       - name: Check every run recipe
-        if: env.READY == '1'
-        run: '"$BILBY" run-recipe check recipes/*.json'
+        run: '"$FETCH" run-recipe check recipes/*.json'
 
       - name: Put the list together
-        if: env.READY == '1'
-        run: '"$BILBY" run-recipe index recipes "$RUNNER_TEMP/index.json"'
+        run: '"$FETCH" run-recipe index recipes "$RUNNER_TEMP/index.json"'
 
       # What people have said of each recipe, counted from its issue. On main an
       # issue is opened for a recipe that has none; a pull request only counts.
       - name: Count what people have said
-        if: env.READY == '1'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -72,13 +64,13 @@ jobs:
           python3 scripts/records.py "$RUNNER_TEMP/index.json" ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && '--open' || '' }}
 
       - name: Publish the list
-        if: env.READY == '1' && github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         run: |
           work="$RUNNER_TEMP/published"
           mkdir -p "$work" && cd "$work"
           git init -q -b published
           cp "$RUNNER_TEMP/index.json" index.json
-          printf '%s\n' "The list Bilby fetches, put together from the run recipes on main at $GITHUB_SHA. Do not edit it here." > README.md
+          printf '%s\n' "The list Crumpet Fetch reads, put together from the run recipes on main at $GITHUB_SHA. Do not edit it here." > README.md
           git add index.json README.md
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "The run recipes as of $GITHUB_SHA"
